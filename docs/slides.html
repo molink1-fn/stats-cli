@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><style>@page{size:1280px 720px;margin:0}*{box-sizing:border-box;margin:0}body{font-family:"DejaVu Sans",sans-serif;color:#1d2733}
+section{width:1280px;height:720px;padding:48px 64px;page-break-after:always;overflow:hidden;border-top:10px solid #2457a6}
+h1{font-size:40px;color:#2457a6;margin-bottom:26px}h2{font-size:28px;font-weight:normal;margin-bottom:40px}
+p,li{font-size:23px;line-height:1.45;margin-bottom:12px}ul{padding-left:28px}
+.title{display:flex;flex-direction:column;justify-content:center}.title h1{font-size:64px}
+pre{font-family:"DejaVu Sans Mono",monospace;background:#16202c;color:#e6edf3;border-radius:8px;padding:16px 20px;font-size:17px;line-height:1.4;margin-bottom:14px;white-space:pre-wrap}pre b{color:#8fd18f}
+.cols{display:grid;grid-template-columns:1fr 1.6fr;gap:20px;align-items:start}.cols.small{grid-template-columns:1fr 1.15fr}.small pre{font-size:14px}
+table{border-collapse:collapse;font-size:21px;margin:8px 0 18px;width:100%}td,th{border:1px solid #c5d0de;padding:8px 14px;text-align:left}th{background:#e8eef7}
+.flow{display:flex;align-items:stretch;gap:8px;margin-bottom:28px}.box{flex:1;border:2px solid #2457a6;border-radius:10px;padding:14px 10px;text-align:center}.box b{display:block;font-size:19px;margin-bottom:6px}.box span{font-size:15px}.ar{align-self:center;font-size:28px;color:#2457a6}
+.todo{background:#fff3c4;padding:14px 18px}</style><section class="title"><h1>stats-cli</h1><h2>Калькулятор статистических показателей</h2><p>Итоговый проект по курсу «Программирование на Python»</p><p>Автор: Санников Михаил, группа ИТ-1,2-2026</p><p>Репозиторий: [ссылка на GitHub]</p></section><section><h1>Что делает утилита</h1><ul><li><b>Область:</b> анализ числовых рядов</li><li><b>Цель:</b> быстро и надёжно считать среднее, медиану, дисперсию, отклонение, минимум, максимум и размах</li><li><b>Задачи:</b> читать .txt и .json, фильтровать выбросы и диапазон, нормализовать, сохранять результат</li><li><b>Актуальность:</b> один выброс сильно искажает среднее и дисперсию</li><li><b>Для кого:</b> студенты и все, кто обрабатывает измерения</li></ul></section><section><h1>Архитектура</h1><div class="flow"><div class="box"><b>Файл</b><span>.txt / .json</span></div><div class="ar">→</div><div class="box"><b>Dataset</b><span>from_file</span></div><div class="ar">→</div><div class="box"><b>DataPipeline</b><span>диапазон → выбросы → нормализация</span></div><div class="ar">→</div><div class="box"><b>Статистики</b><span>compute_statistics</span></div><div class="ar">→</div><div class="box"><b>Вывод</b><span>консоль + JSON</span></div></div><table><tr><th>Модуль</th><th>За что отвечает</th></tr><tr><td>factories/</td><td>фабрики-замыкания фильтров</td></tr><tr><td>decorators/</td><td>log_calls, count_calls, retry, measure_time</td></tr><tr><td>analyzers/</td><td>статистики и класс Dataset</td></tr><tr><td>pipeline/</td><td>класс-конвейер DataPipeline</td></tr><tr><td>logger.py, main.py</td><td>логирование и CLI</td></tr></table></section><section><h1>Режим process</h1><div class="cols"><pre><b>$ cat data/values.txt</b>
+12.5
+15.3
+14.8
+100.0
+13.9
+14.2
+15.1
+13.5</pre><pre><b>$ python main.py -i data/values.txt --mode process
+  --min-value 10 --max-value 20</b>
+Обработано: 8 -&gt; 7
+Значения: 12.5, 15.3, 14.8, 13.9, 14.2, 15.1, 13.5</pre></div><p>Значение 100.0 отфильтровано: 8 → 7.</p></section><section><h1>Режимы analyze и stats</h1><div class="cols small"><pre><b>$ python main.py -i data/values.txt --mode analyze
+  --outlier-threshold 50</b>
+До фильтрации:
+  Количество                    8
+  Минимум                    12.5
+  Максимум                    100
+  Среднее                 24.9125
+  Медиана                    14.5
+  Дисперсия               806.179
+  Станд. отклонение       28.3933
+  Размах                     87.5
+После обработки:
+  Количество                    7
+  Минимум                    12.5
+  Максимум                   15.3
+  Среднее                 14.1857
+  Медиана                    14.2
+  Дисперсия               0.83551
+  Станд. отклонение      0.914062
+  Размах                      2.8
+Убрано: 100</pre><div><pre><b>$ python main.py -i data/values.txt --mode stats</b>
+  Количество                    8
+  Минимум                    12.5
+  Максимум                    100
+  Среднее                 24.9125
+  Медиана                    14.5
+  Дисперсия               806.179
+  Станд. отклонение       28.3933
+  Размах                     87.5</pre><pre><b>$ ... --mode stats --outlier-threshold 50 -v</b>
+[23:01:00] [DEBUG] DataPipeline: outlier_filter(50.0)
+[23:01:00] [DEBUG] [outlier_filter(50.0)] было: 8, осталось: 7
+[23:01:00] [DEBUG] process выполнена за 0.043 мс
+[23:01:00] [DEBUG] compute_statistics выполнена за 0.128 мс</pre></div></div></section><section><h1>Логирование</h1><ul><li>Уровни DEBUG, INFO, WARNING, ERROR</li><li>Одновременно в консоль и в data/app.log (дозапись)</li><li>--verbose включает DEBUG</li></ul><pre>[2026-12-27 23:00:28] [INFO] Запуск в режиме process
+[2026-12-27 23:00:28] [INFO] Загружено значений: 8
+[2026-12-27 23:00:28] [DEBUG] DataPipeline: outlier_filter(50.0)
+[2026-12-27 23:00:28] [DEBUG] [outlier_filter(50.0)] было: 8, осталось: 7
+[2026-12-27 23:00:28] [ERROR] Файл не найден: data/nofile.txt</pre></section><section><h1>Юнит-тесты</h1><pre><b>$ python -m pytest tests/ -q</b>
+..........................................................................................
+90 passed</pre><table><tr><th>Фабрики</th><th>Декораторы</th><th>Dataset</th><th>Конвейер</th><th>Границы</th><th>CLI</th></tr><tr><td>16</td><td>11</td><td>18</td><td>7</td><td>20</td><td>18</td></tr></table><p class="todo">Покрытие кода: [вставить TOTAL и скриншот coverage report]</p></section><section><h1>Профилирование</h1><p>cProfile, analyze, 200 000 значений: узкое место <b>list.remove</b>, 3,15 с из 4,1 с (O(n·m)).</p><p>Решение: <b>collections.Counter</b>, O(n).</p><table><tr><th>Режим</th><th>До, с</th><th>После, с</th></tr><tr><td>process</td><td>0.314</td><td>0.276</td></tr><tr><td>analyze</td><td>3.559</td><td>0.42</td></tr><tr><td>stats</td><td>0.245</td><td>0.216</td></tr></table><p>Следующий шаг: не считать среднее и дисперсию повторно.</p></section><section><h1>Итоги</h1><ul><li><b>Сделано:</b> CLI с тремя режимами, фабрики, декораторы, конвейер, 90 тестов, логи, профилирование</li><li><b>Трудности:</b> циклический импорт между фабриками и Dataset; ошибка AttributeError при передаче конвейера в Dataset</li><li><b>Дальше:</b> чтение CSV, квартили, построчная обработка больших файлов</li></ul></section><section class="title"><h1>Спасибо за внимание!</h1><h2>Вопросы?</h2><p>Репозиторий: [ссылка на GitHub]</p></section>
