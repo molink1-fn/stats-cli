@@ -96,7 +96,9 @@ class Dataset:
     def __call__(self, transform: Transform) -> "Dataset":
         """Применяет преобразование к ряду и запоминает его имя."""
         self._values = transform(self.values)
-        self._history.append(transform.__name__)
+        self._history.append(
+            getattr(transform, "__name__", type(transform).__name__)
+        )
         return self
 
     def __getitem__(self, index: int | slice):
