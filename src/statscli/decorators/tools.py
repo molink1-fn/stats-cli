@@ -2,10 +2,15 @@
 
 import functools
 import logging
+import reprlib
 import time
 from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
+
+_short = reprlib.Repr()
+_short.maxdict = 10
+_short.maxstring = 80
 
 
 def log_calls(func: Callable) -> Callable:
@@ -13,9 +18,19 @@ def log_calls(func: Callable) -> Callable:
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        logger.debug(f"Вызов {func.__name__}: args={args} kwargs={kwargs}")
+        # Строки строятся только при включённом DEBUG, длинные
+        # аргументы сокращаются.
+        debug = logger.isEnabledFor(logging.DEBUG)
+        if debug:
+            logger.debug(
+                "Вызов %s: args=%s kwargs=%s", func.__name__,
+                reprlib.repr(args), reprlib.repr(kwargs),
+            )
         result = func(*args, **kwargs)
-        logger.debug(f"Результат {func.__name__}: {result}")
+        if debug:
+            logger.debug(
+                "Результат %s: %s", func.__name__, _short.repr(result)
+            )
         return result
 
     return wrapper

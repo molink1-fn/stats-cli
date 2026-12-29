@@ -1,6 +1,7 @@
 """Класс-конвейер последовательной обработки ряда."""
 
 import logging
+from collections import Counter
 from collections.abc import Iterable, Iterator
 
 from ..decorators import measure_time
@@ -27,6 +28,24 @@ class DataPipeline:
                 transform.__name__, before, len(current),
             )
         return current
+
+    def removed(self, values: list[float]) -> list[float]:
+        """Значения, отброшенные фильтрами (нормализация не учитывается).
+
+        Работает за O(n): остаток считается в Counter, а не удаляется
+        из списка по одному элементу.
+        """
+        filters = [
+            t for t in self if not t.__name__.startswith("normalizer")
+        ]
+        remaining = Counter(DataPipeline(filters).process(values))
+        removed = []
+        for value in values:
+            if remaining[value]:
+                remaining[value] -= 1
+            else:
+                removed.append(value)
+        return removed
 
     def __call__(self, values: list[float]) -> list[float]:
         return self.process(values)

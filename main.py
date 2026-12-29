@@ -147,17 +147,7 @@ def run(args: argparse.Namespace) -> None:
         print(f"Обработано: {len(source)} -> {len(dataset)}")
         print("Значения:", ", ".join(f"{x:g}" for x in dataset))
     elif args.mode == "analyze":
-        # Убранные значения определяются до нормализации
-        kept = DataPipeline(
-            t for t in pipeline if not t.__name__.startswith("normalizer")
-        ).process(source)
-        remaining = list(kept)
-        removed = []
-        for value in source:
-            if value in remaining:
-                remaining.remove(value)
-            else:
-                removed.append(value)
+        removed = pipeline.removed(source)
         payload["removed"] = removed
         payload["before"] = Dataset(source).statistics()
         payload["after"] = dataset.statistics()

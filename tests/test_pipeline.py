@@ -40,3 +40,8 @@ def test_str_lists_steps(pipeline):
 
 def test_empty_pipeline_returns_same_values(values):
     assert DataPipeline().process(values) == values
+
+
+def test_removed_keeps_order_and_duplicates():
+    pipeline = DataPipeline([create_outlier_filter(1)])
+    assert pipeline.removed([9, 1, 1, 1, 9]) == [9, 9]
