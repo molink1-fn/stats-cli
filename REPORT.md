@@ -273,15 +273,15 @@ README). Абсолютные числа зависят от компьютер�
 python -m cProfile -s cumulative main.py -i data/output.big.txt --mode analyze
 ```
 
-Топ-5 функций по собственному времени до оптимизации (всего 4,0 с):
+Топ-5 функций по собственному времени до оптимизации (всего 4,1 с):
 
 | Функция | Вызовов | Время (сек) |
 |---|:---:|:---:|
-| `list.remove` | 200 071 | 3.060 |
-| `Dataset.from_string` | 1 | 0.126 |
+| `list.remove` | 200 071 | 3.153 |
+| `sorted` | 7 | 0.131 |
+| `Dataset.from_string` | 1 | 0.129 |
 | `math.fsum` | 10 | 0.123 |
-| `sorted` | 7 | 0.132 |
-| `_to_number` | 200 000 | 0.087 |
+| генератор в `variance` | 800 004 | 0.106 |
 
 После оптимизации (всего 0,9 с):
 
@@ -371,7 +371,7 @@ python main.py -i data/values.txt --mode process --normalize minmax -v
 ```
 [2026-12-27 23:00:28] [INFO] Запуск в режиме process
 [2026-12-27 23:00:28] [INFO] Загружено значений: 8
-[2026-12-27 23:00:28] [INFO] Результат сохранён: /home/claude/stats-cli/data/output.json
+[2026-12-27 23:00:28] [INFO] Результат сохранён: data/output.json
 [2026-12-27 23:00:28] [DEBUG] DataPipeline: outlier_filter(50.0)
 [2026-12-27 23:00:28] [DEBUG] [outlier_filter(50.0)] было: 8, осталось: 7
 [2026-12-27 23:00:28] [DEBUG] [outlier_filter(50.0)] было: 8, осталось: 7
