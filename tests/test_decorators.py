@@ -81,3 +81,13 @@ def test_decorators_preserve_metadata(decorator):
 
     wrapped = decorator(sample)
     assert (wrapped.__name__, wrapped.__doc__) == ("sample", "Описание.")
+
+
+def test_log_calls_shortens_long_arguments(caplog):
+    @log_calls
+    def size(data):
+        return len(data)
+
+    with caplog.at_level(logging.DEBUG, logger="statscli"):
+        size(list(range(10_000)))
+    assert max(len(r.getMessage()) for r in caplog.records) < 200
