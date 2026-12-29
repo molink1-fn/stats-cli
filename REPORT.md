@@ -382,6 +382,14 @@ python main.py -i data/values.txt --mode process --normalize minmax -v
 ## Приложение В. История коммитов
 
 ```
+*   2467c33 merge: feature/presentation Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com> Claude-Session: https://claude.ai/code/session_01CzbzYgXApLkDZn8V8AcJUh
+|\  
+| * 8568541 docs: add presentation slides Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com> Claude-Session: https://claude.ai/code/session_01CzbzYgXApLkDZn8V8AcJUh
+|/  
+*   32b2a05 merge: feature/docs Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com> Claude-Session: https://claude.ai/code/session_01CzbzYgXApLkDZn8V8AcJUh
+|\  
+| * e86cdf5 docs: add README, report, demo script and CI workflow Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com> Claude-Session: https://claude.ai/code/session_01CzbzYgXApLkDZn8V8AcJUh
+|/  
 *   01d98fc merge: feature/optimization Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com> Claude-Session: https://claude.ai/code/session_01CzbzYgXApLkDZn8V8AcJUh
 |\  
 | * 392fd85 perf: find removed values in O(n) and shorten debug logging Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com> Claude-Session: https://claude.ai/code/session_01CzbzYgXApLkDZn8V8AcJUh
